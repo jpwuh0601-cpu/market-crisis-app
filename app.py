@@ -1,112 +1,93 @@
-import streamlit as st
-import yfinance as yf
-import plotly.graph_objects as go
+# =========================
+# 黑天鵝風險警示
+# =========================
+
+st.subheader("⚠️ 黑天鵝危機警示系統")
+
+black_swan = st.button("🚨 啟動黑天鵝警示")
+
+if black_swan:
+
+    st.error("""
+    【全球黑天鵝風險升溫】
+
+    中東局勢持續升級，能源航道存在封鎖風險，
+    若原油價格短時間急漲，可能引發全球通膨再起，
+    導致美國聯準會延後降息。
+
+    此外 AI 類股估值偏高，
+    若科技巨頭財報不如預期，
+    可能造成NASDAQ出現連鎖修正。
+    """)
+
+# =========================
+# 防禦策略（自動輪播）
+# =========================
+
 from datetime import datetime
 
-# 頁面設定
-st.set_page_config(
-    page_title="全球危機監控",
-    layout="wide"
-)
+hour = datetime.now().hour
 
-# 標題
-st.title("🌍 全球股市危機監控 APP")
+strategies = [
 
-st.markdown("即時監控全球市場、VIX恐慌與AI風險")
+"""
+【現金防禦策略】
 
-# 股票代碼
-symbols = {
-    "台股加權": "^TWII",
-    "道瓊工業": "^DJI",
-    "NASDAQ": "^IXIC",
-    "標普500": "^GSPC",
-    "費城半導體": "^SOX",
-    "VIX恐慌": "^VIX",
-    "黃金": "GC=F"
-}
+目前市場仍受到高利率與地緣政治影響，
+建議投資人提高現金部位至30%以上，
+避免過度集中AI與高本益比股票。
 
-# 建立欄位
-cols = st.columns(len(symbols))
+近期中東能源風險持續升溫，
+若油價突破重要壓力區，
+可能造成全球股市估值修正，
+現階段應優先保留資金流動性。
+""",
 
-# 顯示數據
-i = 0
+"""
+【黃金避險策略】
 
-for name, ticker in symbols.items():
+近期全球資金逐漸流向黃金與美元，
+代表市場避險情緒開始升高。
 
-    try:
-        data = yf.Ticker(ticker).history(period="2d")
+若VIX恐慌指數持續站穩25以上，
+代表機構法人開始進入防禦模式。
 
-        latest = data["Close"].iloc[-1]
-        previous = data["Close"].iloc[-2]
+建議可逐步增加黃金ETF、
+美元資產與防禦型股票，
+降低高波動科技股持股比重。
+""",
 
-        change = latest - previous
-        percent = (change / previous) * 100
+"""
+【AI泡沫風險策略】
 
-        with cols[i]:
-            st.metric(
-                label=name,
-                value=f"{latest:.2f}",
-                delta=f"{change:.2f} ({percent:.2f}%)"
-            )
+目前AI概念股仍維持高估值，
+但市場開始擔憂企業獲利無法支撐。
 
-        i += 1
+若NASDAQ跌破季線，
+加上費城半導體同步轉弱，
+可能形成AI泡沫修正。
 
-    except:
-        with cols[i]:
-            st.error(f"{name} 讀取失敗")
-        i += 1
+建議避免追價高本益比股票，
+並關注資金是否流向傳產與防禦類股。
+""",
 
-# VIX 分析
-st.subheader("🚨 市場風險分析")
+"""
+【戰爭危機防禦策略】
 
-try:
-    vix = yf.Ticker("^VIX").history(period="1d")["Close"].iloc[-1]
+俄烏與中東局勢仍具高度不確定性，
+能源、航運與原物料價格波動可能加劇。
 
-    if vix < 20:
-        st.success("市場情緒穩定")
+若發生能源航道封鎖，
+全球供應鏈將再次受到衝擊，
+亞洲電子出口產業恐首當其衝。
 
-    elif vix < 30:
-        st.warning("市場開始出現恐慌")
+建議降低電子股集中度，
+增加防禦型ETF與現金配置比例。
+"""
+]
 
-    else:
-        st.error("⚠️ 高風險警報：市場恐慌升高")
+current_strategy = strategies[hour % len(strategies)]
 
-except:
-    st.error("VIX 資料讀取失敗")
+st.subheader("🛡️ AI 防禦策略")
 
-# NASDAQ 圖表
-st.subheader("📈 NASDAQ 近六個月走勢")
-
-try:
-    nasdaq = yf.Ticker("^IXIC").history(period="6mo")
-
-    fig = go.Figure()
-
-    fig.add_trace(go.Scatter(
-        x=nasdaq.index,
-        y=nasdaq["Close"],
-        mode='lines',
-        name='NASDAQ'
-    ))
-
-    fig.update_layout(height=500)
-
-    st.plotly_chart(fig, use_container_width=True)
-
-except:
-    st.error("NASDAQ 圖表讀取失敗")
-
-# 防禦建議
-st.subheader("🛡️ 防禦策略")
-
-st.info("""
-目前建議：
-
-- 保持現金部位
-- 注意 VIX 是否突破 30
-- 留意 AI 類股修正
-- 避免高槓桿股票
-""")
-
-# 更新時間
-st.caption(f"更新時間：{datetime.now()}")
+st.info(current_strategy)
